@@ -3,7 +3,7 @@ upstream:
   type: "monorepo"
   source: https://github.com/lowRISC/opentitan
   path: hw/ip/kmac
-  commit: e852312af4e29bda9b84c673545400e5fd00e23b
+  commit: 94d452a8788c12872b391dbad29c6ee7a1dd631b
   extracted_at: "2026-03-23T01:20:59Z"
 import:
   rtl:
