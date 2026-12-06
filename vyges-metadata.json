@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-19T06:12:19Z",
-  "updated": "2026-04-19T06:12:19Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -62,7 +62,7 @@
       "direction": "slave",
       "protocol": "TL-UL",
       "port": "tl_i",
-      "width": 32,
+      "width": 109,
       "description": "TileLink host-to-device interface"
     },
     {
@@ -70,64 +70,177 @@
       "direction": "master",
       "protocol": "TL-UL",
       "port": "tl_o",
-      "width": 32,
+      "width": 66,
       "description": "TileLink device-to-host interface"
     },
     {
-      "type": "bus",
-      "direction": "master",
-      "protocol": "TL-UL",
-      "port": "tl_win_o",
-      "width": 64,
-      "description": "TileLink window output interface"
-    },
-    {
-      "type": "bus",
-      "direction": "slave",
-      "protocol": "TL-UL",
-      "port": "tl_win_i",
-      "width": 64,
-      "description": "TileLink window input interface"
-    },
-    {
-      "type": "custom",
+      "type": "interrupt",
       "direction": "output",
-      "protocol": "kmac_reg2hw_t",
-      "port": "reg2hw",
-      "width": 57,
-      "description": "Register-to-hardware interface for write operations"
+      "protocol": "level",
+      "port": "intr_kmac_done_o",
+      "width": 1,
+      "description": "KMAC/SHA3 absorbing has been completed (event interrupt)"
     },
     {
-      "type": "custom",
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_fifo_empty_o",
+      "width": 1,
+      "description": "The message FIFO is empty. This interrupt is raised only if the message FIFO is actually writable by software, i.e., if all of the following conditions are met: i) The KMAC block is not exercised by a hardware application interface. ii) The SHA3 block is in the Absorb state. iii) Software has not yet written the Process command to finish the absorption process. For the interrupt to be raised, the message FIFO must also have been full previously. Otherwise, the hardware empties the FIFO faster than software can fill it and there is no point in interrupting the software to inform it about the message FIFO being empty. (status interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_kmac_err_o",
+      "width": 1,
+      "description": "KMAC/SHA3 error occurred. ERR_CODE register shows the details (event interrupt)"
+    },
+    {
+      "name": "clk_edn_i",
+      "type": "clock",
       "direction": "input",
-      "protocol": "kmac_hw2reg_t",
-      "port": "hw2reg",
-      "width": 57,
-      "description": "Hardware-to-register interface for read operations"
+      "description": "Clock",
+      "signals": [
+        {
+          "name": "clk_edn_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
     },
     {
-      "type": "signal",
-      "direction": "output",
-      "protocol": "logic",
-      "port": "shadowed_storage_err_o",
-      "width": 1,
-      "description": "Indicates shadowed storage error"
+      "name": "rst_edn_ni",
+      "type": "reset",
+      "direction": "input",
+      "description": "Active-low reset",
+      "signals": [
+        {
+          "name": "rst_edn_ni",
+          "direction": "input",
+          "width": 1
+        }
+      ]
     },
     {
-      "type": "signal",
-      "direction": "output",
-      "protocol": "logic",
-      "port": "shadowed_update_err_o",
-      "width": 1,
-      "description": "Indicates shadowed update error"
+      "name": "alerts",
+      "type": "alert",
+      "protocol": "prim_alert",
+      "description": "Alert senders: recov_operation_err, fatal_fault_err",
+      "signals": [
+        {
+          "name": "alert_rx_i",
+          "direction": "input",
+          "width": 8
+        },
+        {
+          "name": "alert_tx_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
     },
     {
+      "name": "keymgr_key",
       "type": "signal",
-      "direction": "output",
+      "protocol": "keymgr_dpe_pkg::hw_key_req",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "keymgr_key_i",
+          "direction": "input",
+          "width": 513
+        }
+      ]
+    },
+    {
+      "name": "app",
+      "type": "signal",
+      "protocol": "kmac_pkg::app",
+      "description": "req_rsp rsp",
+      "signals": [
+        {
+          "name": "app_i",
+          "direction": "input",
+          "width": 556
+        },
+        {
+          "name": "app_o",
+          "direction": "output",
+          "width": 4112
+        }
+      ]
+    },
+    {
+      "name": "keymgr_sensitive_key",
+      "type": "signal",
+      "protocol": "prim_mubi_pkg::mubi4",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "keymgr_sensitive_key_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "entropy",
+      "type": "signal",
+      "protocol": "edn_pkg::edn",
+      "description": "req_rsp req",
+      "signals": [
+        {
+          "name": "entropy_i",
+          "direction": "input",
+          "width": 34
+        },
+        {
+          "name": "entropy_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "idle",
+      "type": "signal",
+      "protocol": "prim_mubi_pkg::mubi4",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "idle_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "en_masking",
+      "type": "signal",
       "protocol": "logic",
-      "port": "intg_err_o",
-      "width": 1,
-      "description": "Indicates integrity check error"
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "en_masking_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "lc_escalate_en",
+      "type": "signal",
+      "protocol": "lc_ctrl_pkg::lc_tx",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "lc_escalate_en_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
     }
   ],
   "parameters": [
@@ -219,49 +332,83 @@
   },
   "dependencies": [
     {
-      "name": "tlul_pkg",
-      "type": "library",
-      "description": "TileLink Ultra-Lite protocol package"
+      "name": "opentitan-edn",
+      "type": "ip",
+      "fileset": "lowrisc:ip:edn_pkg"
     },
     {
-      "name": "kmac_reg_pkg",
-      "type": "library",
-      "description": "KMAC register package containing data structures and parameters"
+      "name": "opentitan-keymgr-dpe",
+      "type": "ip",
+      "fileset": "lowrisc:ip:keymgr_dpe_pkg"
     },
     {
-      "name": "sha3_pkg",
-      "type": "library",
-      "description": "SHA3 package for cryptographic operations"
+      "name": "opentitan-lc-ctrl",
+      "type": "ip",
+      "fileset": "lowrisc:ip:lc_ctrl_pkg"
     },
     {
-      "name": "prim_assert",
-      "type": "library",
-      "description": "Primitive assertions for design verification"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:arbiter"
     },
     {
-      "name": "prim_reg_we_check",
-      "type": "library",
-      "description": "Primitive for write enable checking in registers"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:assert"
     },
     {
-      "name": "tlul_adapter_reg",
-      "type": "library",
-      "description": "TileLink adapter for register interface"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:count"
     },
     {
-      "name": "tlul_socket_1n",
-      "type": "library",
-      "description": "TileLink 1-to-N socket"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:double_lfsr"
     },
     {
-      "name": "tlul_cmd_intg_chk",
-      "type": "library",
-      "description": "TileLink command integrity checker"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:edn_req"
     },
     {
-      "name": "tlul_rsp_intg_gen",
-      "type": "library",
-      "description": "TileLink response integrity generator"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:lc_sync"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:mubi"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:prim_dom_and_2share"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:sparse_fsm"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:trivium"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
+    },
+    {
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
+    },
+    {
+      "name": "lowrisc:virtual_constants:top_pkg",
+      "type": "virtual"
     }
   ],
   "test": {
@@ -1795,5 +1942,77 @@
       "kind": "window",
       "size_bytes": 2048
     }
-  ]
+  ],
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/kmac_reg_pkg.sv",
+        "rtl/kmac_reg_top.sv",
+        "rtl/kmac_core.sv",
+        "rtl/kmac_msgfifo.sv",
+        "rtl/kmac_staterdwr.sv",
+        "rtl/kmac_app.sv",
+        "rtl/kmac_entropy.sv",
+        "rtl/kmac_errchk.sv",
+        "rtl/kmac.sv"
+      ],
+      "depends": [
+        "opentitan-prim",
+        "lowrisc:prim:prim_dom_and_2share",
+        "lowrisc:prim:arbiter",
+        "lowrisc:prim:double_lfsr",
+        "lowrisc:prim:assert",
+        "lowrisc:prim:count",
+        "lowrisc:prim:sparse_fsm",
+        "lowrisc:prim:trivium",
+        "lowrisc:prim:mubi",
+        "opentitan-tlul",
+        "lowrisc:ip:keymgr_dpe_pkg",
+        "lowrisc:ip:sha3",
+        "lowrisc:ip:edn_pkg",
+        "lowrisc:prim:edn_req",
+        "lowrisc:ip:kmac_pkg",
+        "lowrisc:ip:lc_ctrl_pkg",
+        "lowrisc:prim:lc_sync"
+      ]
+    },
+    "lowrisc:ip:kmac_pkg": {
+      "type": "rtl",
+      "files": [
+        "rtl/kmac_pkg.sv"
+      ],
+      "depends": [
+        "lowrisc:virtual_constants:top_pkg",
+        "lowrisc:ip:sha3"
+      ]
+    },
+    "lowrisc:ip:kmac_reduced": {
+      "type": "rtl",
+      "files": [
+        "rtl/kmac_reduced.sv"
+      ],
+      "depends": [
+        "rtl"
+      ]
+    },
+    "lowrisc:ip:sha3": {
+      "type": "rtl",
+      "files": [
+        "rtl/sha3_pkg.sv",
+        "rtl/keccak_round.sv",
+        "rtl/keccak_2share.sv",
+        "rtl/sha3pad.sv",
+        "rtl/sha3.sv"
+      ],
+      "depends": [
+        "opentitan-prim",
+        "lowrisc:prim:prim_dom_and_2share",
+        "lowrisc:prim:assert",
+        "lowrisc:prim:mubi",
+        "opentitan-tlul"
+      ]
+    }
+  },
+  "top_module": "kmac"
 }
