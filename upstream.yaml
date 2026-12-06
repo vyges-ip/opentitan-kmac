@@ -6,6 +6,9 @@ upstream:
   commit: 94d452a8788c12872b391dbad29c6ee7a1dd631b
   extracted_at: "2026-03-23T01:20:59Z"
 import:
+  data:
+    - path: "data"
+      map_to: "data"
   rtl:
     - path: "rtl"
       map_to: "rtl"
