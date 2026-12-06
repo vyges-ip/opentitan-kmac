@@ -306,5 +306,1494 @@
     "schema": {
       "version": "1.0.0"
     }
-  }
+  },
+  "registers": [
+    {
+      "name": "INTR_STATE",
+      "offset": "0x0",
+      "access": "MIXED",
+      "description": "Interrupt State Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "kmac_done",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "KMAC/SHA3 absorbing has been completed"
+        },
+        {
+          "name": "fifo_empty",
+          "lsb": 1,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "The message FIFO is empty. This interrupt is raised only if the message FIFO is actually writable by software, i.e., if all of the following conditions are met: i) The KMAC block is not exercised by a hardware application interface. ii) The SHA3 block is in the Absorb state. iii) Software has not yet written the Process command to finish the absorption process. For the interrupt to be raised, the message FIFO must also have been full previously. Otherwise, the hardware empties the FIFO faster than software can fill it and there is no point in interrupting the software to inform it about the message FIFO being empty."
+        },
+        {
+          "name": "kmac_err",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "KMAC/SHA3 error occurred. ERR_CODE register shows the details"
+        }
+      ]
+    },
+    {
+      "name": "INTR_ENABLE",
+      "offset": "0x4",
+      "access": "RW",
+      "description": "Interrupt Enable Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "kmac_done",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.kmac_done is set."
+        },
+        {
+          "name": "fifo_empty",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.fifo_empty is set."
+        },
+        {
+          "name": "kmac_err",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.kmac_err is set."
+        }
+      ]
+    },
+    {
+      "name": "INTR_TEST",
+      "offset": "0x8",
+      "access": "WO",
+      "description": "Interrupt Test Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "kmac_done",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.kmac_done to 1."
+        },
+        {
+          "name": "fifo_empty",
+          "lsb": 1,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.fifo_empty to 1."
+        },
+        {
+          "name": "kmac_err",
+          "lsb": 2,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.kmac_err to 1."
+        }
+      ]
+    },
+    {
+      "name": "ALERT_TEST",
+      "offset": "0xc",
+      "access": "MIXED",
+      "description": "Alert Test Register",
+      "width": 32,
+      "reset": "0x80000000",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "recov_operation_err",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to trigger one alert event of this kind."
+        },
+        {
+          "name": "fatal_fault_err",
+          "lsb": 1,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to trigger one alert event of this kind."
+        },
+        {
+          "name": "regwen",
+          "lsb": 31,
+          "width": 1,
+          "access": "RW0C",
+          "reset": "0x1",
+          "description": "Write 0 to disable alert testing until the next reset."
+        }
+      ]
+    },
+    {
+      "name": "CFG_REGWEN",
+      "offset": "0x10",
+      "access": "RO",
+      "description": "Register write enable for !!CFG_SHADOWED register.",
+      "width": 32,
+      "reset": "0x1",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "CFG_REGWEN",
+          "lsb": 0,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "This bit indicates whether the !!CFG_SHADOWED register can be updated by software (1) or not (0). This bit reads 0 if the Keccak core is operating as indicated in the !!STATUS register."
+        }
+      ]
+    },
+    {
+      "name": "CFG_SHADOWED",
+      "offset": "0x14",
+      "access": "RW",
+      "description": "KMAC Configuration register.",
+      "width": 32,
+      "reset": "0x0",
+      "shadowed": true,
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "kmac_en",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "KMAC datapath enable."
+        },
+        {
+          "name": "kstrength",
+          "lsb": 1,
+          "width": 3,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Hashing Strength",
+          "enum": [
+            {
+              "name": "L128",
+              "value": "0x0",
+              "description": "128 bit strength. Keccak rate is 1344 bit"
+            },
+            {
+              "name": "L224",
+              "value": "0x1",
+              "description": "224 bit strength. Keccak rate is 1152 bit"
+            },
+            {
+              "name": "L256",
+              "value": "0x2",
+              "description": "256 bit strength. Keccak rate is 1088 bit"
+            },
+            {
+              "name": "L384",
+              "value": "0x3",
+              "description": "384 bit strength. Keccak rate is 832 bit"
+            },
+            {
+              "name": "L512",
+              "value": "0x4",
+              "description": "512 bit strength. Keccak rate is 576 bit"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "lsb": 4,
+          "width": 2,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Keccak hashing mode.",
+          "enum": [
+            {
+              "name": "SHA3",
+              "value": "0x0",
+              "description": "SHA3 hashing mode. It appends `2'b 10` to the end of msg"
+            },
+            {
+              "name": "SHAKE",
+              "value": "0x2",
+              "description": "SHAKE hashing mode. It appends `1111` to the end of msg"
+            },
+            {
+              "name": "cSHAKE",
+              "value": "0x3",
+              "description": "cSHAKE hashing mode. It appends `00` to the end of msg"
+            }
+          ]
+        },
+        {
+          "name": "msg_endianness",
+          "lsb": 8,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Message Endianness."
+        },
+        {
+          "name": "state_endianness",
+          "lsb": 9,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "State Endianness."
+        },
+        {
+          "name": "sideload",
+          "lsb": 12,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Sideloaded Key."
+        },
+        {
+          "name": "entropy_fast_process",
+          "lsb": 19,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Entropy Fast process mode."
+        },
+        {
+          "name": "msg_mask",
+          "lsb": 20,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Message Masking with PRNG."
+        },
+        {
+          "name": "en_unsupported_modestrength",
+          "lsb": 26,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable Unsupported Mode and Strength configs."
+        }
+      ]
+    },
+    {
+      "name": "CMD",
+      "offset": "0x18",
+      "access": "R0W1C",
+      "description": "KMAC/ SHA3 command register.",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "cmd",
+          "lsb": 0,
+          "width": 6,
+          "access": "R0W1C",
+          "description": "Issue a command to the KMAC/SHA3 IP. The command is sparse encoded. To prevent sw from writing multiple commands at once, the field is defined as enum.",
+          "enum": [
+            {
+              "name": "start",
+              "value": "0x7",
+              "description": "Writing 6'b000111 or dec 7 into this field when KMAC/SHA3 is in idle, KMAC/SHA3 begins its operation."
+            },
+            {
+              "name": "process",
+              "value": "0x32",
+              "description": "Writing 6'b110010 or dec 50 into this field when KMAC/SHA3 began its operation and received the entire message, it computes the digest or signing."
+            },
+            {
+              "name": "run",
+              "value": "0x2e",
+              "description": "The `run` field is used in the sponge squeezing stage. It triggers the keccak round logic to run full 24 rounds. This is optional and used when software needs more digest bits than the keccak rate."
+            },
+            {
+              "name": "done",
+              "value": "0x35",
+              "description": "Writing 6'b110101 or dec 53 into this field completes the operation. The KMAC/SHA3 hashing engine clears the Keccak state and internal variables and goes back to Idle state for the next command. The command also releases the KMAC HWIP when SW has claimed it with the `state_write` command."
+            },
+            {
+              "name": "stop",
+              "value": "0x1c",
+              "description": "Writing 6'b011100 or dec 28 into this field when KMAC/SHA3 is receiving the message stops the sponge absorbing stage without appending any padding. The Keccak state then holds a valid intermediate sponge state, which SW can read from !!STATE to save the context."
+            },
+            {
+              "name": "state_write",
+              "value": "0x1b",
+              "description": "Writing 6'b011011 or dec 27 into this field when KMAC/SHA3 is idle claims the KMAC HWIP for SW such that it can write a previously saved context to the KMAC HWIP. The command also clears the Keccak state, so a restore always starts from a known state."
+            },
+            {
+              "name": "continue",
+              "value": "0x29",
+              "description": "Writing 6'b101001 or dec 41 into this field after the `state_write` command resumes the sponge absorbing stage from the context that SW has written into !!STATE. Issuing it without claiming the KMAC HWIP first is discarded and reported as `ErrSwCmdSequence`."
+            }
+          ]
+        },
+        {
+          "name": "entropy_req",
+          "lsb": 8,
+          "width": 1,
+          "access": "R0W1C",
+          "description": "Software can set this bit to 1 to manually trigger the reseeding of the internal PRNG when running in EDN Mode or in Software Mode. This will also clear !!ENTROPY_REFRESH_HASH_CNT."
+        },
+        {
+          "name": "hash_cnt_clr",
+          "lsb": 9,
+          "width": 1,
+          "access": "R0W1C",
+          "description": "Software can set this bit to 1 to manually clear !!ENTROPY_REFRESH_HASH_CNT."
+        },
+        {
+          "name": "err_processed",
+          "lsb": 10,
+          "width": 1,
+          "access": "R0W1C",
+          "description": "When error occurs and one of the state machine stays at Error handling state, SW may process the error based on ERR_CODE, then let FSM back to the reset state"
+        }
+      ]
+    },
+    {
+      "name": "STATUS",
+      "offset": "0x1c",
+      "access": "RO",
+      "description": "KMAC/SHA3 Status register.",
+      "width": 32,
+      "reset": "0x4001",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "sha3_idle",
+          "lsb": 0,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "If 1, SHA3 hashing engine is in idle state."
+        },
+        {
+          "name": "sha3_absorb",
+          "lsb": 1,
+          "width": 1,
+          "access": "RO",
+          "description": "If 1, SHA3 is receiving message stream and processing it"
+        },
+        {
+          "name": "sha3_squeeze",
+          "lsb": 2,
+          "width": 1,
+          "access": "RO",
+          "description": "If 1, SHA3 completes sponge absorbing stage. In this stage, SW can manually run the hashing engine."
+        },
+        {
+          "name": "sha3_stopped",
+          "lsb": 3,
+          "width": 1,
+          "access": "RO",
+          "description": "If 1, SHA3 has stopped the sponge absorbing stage for a context switch. In this stage, SW can read the !!STATE to save the context. The absorbing stage is resumed by restoring the !!STATE and issuing the `continue` command."
+        },
+        {
+          "name": "state_write",
+          "lsb": 4,
+          "width": 1,
+          "access": "RO",
+          "description": "If 1, SW has claimed the KMAC HWIP with the `state_write` command and writes to !!STATE are accepted. SW must poll this bit after issuing the command and before writing the context."
+        },
+        {
+          "name": "fifo_depth",
+          "lsb": 8,
+          "width": 5,
+          "access": "RO",
+          "description": "Count of occupied entries in the message FIFO."
+        },
+        {
+          "name": "fifo_empty",
+          "lsb": 14,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "Message FIFO Empty indicator."
+        },
+        {
+          "name": "fifo_full",
+          "lsb": 15,
+          "width": 1,
+          "access": "RO",
+          "description": "Message FIFO Full indicator"
+        },
+        {
+          "name": "entropy_ready",
+          "lsb": 20,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "If 1, the internal PRNG is ready. If 0, the internal PRNG is either not operating in EDN Mode or Software Mode (i.e., Entropy Boot Mode is active), or the PRNG is currently performing a reseed operation via EDN or waiting for software to provide a new seed via !!ENTROPY_SEED. While this bit reads 0, the module will reject KMAC mode operation: - If software tries to trigger a KMAC mode operation, a `ErrSwHashingWithoutEntropyReady` error is returned. - If an application interface tries to trigger a KMAC mode operation, a `service rejected error` is returned."
+        },
+        {
+          "name": "entropy_reseeding",
+          "lsb": 21,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "If 1, the internal PRNG is currently performing a reseed operation via EDN or waiting for software to provide a new seed."
+        },
+        {
+          "name": "ALERT_FATAL_FAULT",
+          "lsb": 28,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "No fatal fault has occurred inside the KMAC unit (0). A fatal fault has occurred and the KMAC unit needs to be reset (1), Examples for such faults include i) TL-UL bus integrity fault ii) storage errors in the shadow registers iii) errors in the message, round, or key counter iv) any internal FSM entering an invalid state v) an error in the redundant lfsr"
+        },
+        {
+          "name": "ALERT_RECOV_CTRL_UPDATE_ERR",
+          "lsb": 29,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "An update error has not occurred (0) or has occurred (1) in the shadowed Control or Entropy Control Registers. KMAC operation needs to be restarted by re-writing the Control or Entropy Control Registers."
+        }
+      ]
+    },
+    {
+      "name": "ENTROPY_CFG_LOCK",
+      "offset": "0x20",
+      "access": "RW1S",
+      "description": "Software lock for the !!ENTROPY_CFG_SHADOWED register.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "ENTROPY_CFG_LOCK",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW1S",
+          "reset": "0x0",
+          "description": "This bit indicates whether software has locked the current content of the !!ENTROPY_CFG_SHADOWED register (1) or not (0). Whether the !!ENTROPY_CFG_SHADOWED register can be updated, is indicated in !!ENTROPY_CFG_REGWEN. Once this bit is set to 1, !!ENTROPY_CFG_REGWEN keeps reading as 0 until the next reset."
+        }
+      ]
+    },
+    {
+      "name": "ENTROPY_CFG_REGWEN",
+      "offset": "0x24",
+      "access": "RO",
+      "description": "Register write enable for !!ENTROPY_CFG_SHADOWED register.",
+      "width": 32,
+      "reset": "0x1",
+      "fields": [
+        {
+          "name": "ENTROPY_CFG_REGWEN",
+          "lsb": 0,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "This bit indicates whether the !!ENTROPY_CFG_SHADOWED register can be updated by software (1) or not (0). If !!ENTROPY_CFG_LOCK is 1, this bit reads as 0. This bit also reads 0 if the internal PRNG is currently being reseeded or if the Keccak core is operating as indicated in the !!STATUS register."
+        }
+      ]
+    },
+    {
+      "name": "ENTROPY_CFG_SHADOWED",
+      "offset": "0x28",
+      "access": "MIXED",
+      "description": "Entropy Configuration register.",
+      "width": 32,
+      "reset": "0x1",
+      "shadowed": true,
+      "regwen": "ENTROPY_CFG_REGWEN",
+      "fields": [
+        {
+          "name": "entropy_boot_mode",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW0C",
+          "reset": "0x1",
+          "description": "Entropy Boot Mode"
+        },
+        {
+          "name": "entropy_mode",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Entropy Mode",
+          "enum": [
+            {
+              "name": "edn_mode",
+              "value": "0x0",
+              "description": "Receive fresh entropy from EDN for reseeding the internal PRNG."
+            },
+            {
+              "name": "sw_mode",
+              "value": "0x1",
+              "description": "Receive entropy from software for reseeding the internal PRNG."
+            }
+          ]
+        },
+        {
+          "name": "ignore_cmd_entropy_req",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "If this bit is set, writes to !!CMD.entropy_req are ignored. This can be useful for locking down the PRNG configuration and prevent further reseed operations, e.g., if later software stages aren't trusted."
+        },
+        {
+          "name": "edn_mode_refresh_threshold",
+          "lsb": 16,
+          "width": 10,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "EDN Mode Refresh Threshold"
+        }
+      ]
+    },
+    {
+      "name": "ENTROPY_SEED",
+      "offset": "0x2c",
+      "access": "WO",
+      "description": "Entropy Seed",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "seed",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "32-bit chunk of the entropy generator seed"
+        }
+      ]
+    },
+    {
+      "name": "ENTROPY_REFRESH_HASH_CNT",
+      "offset": "0x30",
+      "access": "RO",
+      "description": "Entropy Refresh Counter",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "hash_cnt",
+          "lsb": 0,
+          "width": 10,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "Hash (KMAC) counter"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_0",
+      "offset": "0x34",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_0",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "32-bit chunk of up-to 512-bit Secret Key"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_1",
+      "offset": "0x38",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_1",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC1"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_2",
+      "offset": "0x3c",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_2",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC2"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_3",
+      "offset": "0x40",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_3",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC3"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_4",
+      "offset": "0x44",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_4",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC4"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_5",
+      "offset": "0x48",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_5",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC5"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_6",
+      "offset": "0x4c",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_6",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC6"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_7",
+      "offset": "0x50",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_7",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC7"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_8",
+      "offset": "0x54",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_8",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC8"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_9",
+      "offset": "0x58",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_9",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC9"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_10",
+      "offset": "0x5c",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_10",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC10"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_11",
+      "offset": "0x60",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_11",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC11"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_12",
+      "offset": "0x64",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_12",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC12"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_13",
+      "offset": "0x68",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_13",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC13"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_14",
+      "offset": "0x6c",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_14",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC14"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE0_15",
+      "offset": "0x70",
+      "access": "WO",
+      "description": "KMAC Secret Key",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_15",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC15"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_0",
+      "offset": "0x74",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_0",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "32-bit chunk of up-to 512-bit Secret Key"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_1",
+      "offset": "0x78",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_1",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC1"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_2",
+      "offset": "0x7c",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_2",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC2"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_3",
+      "offset": "0x80",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_3",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC3"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_4",
+      "offset": "0x84",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_4",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC4"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_5",
+      "offset": "0x88",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_5",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC5"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_6",
+      "offset": "0x8c",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_6",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC6"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_7",
+      "offset": "0x90",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_7",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC7"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_8",
+      "offset": "0x94",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_8",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC8"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_9",
+      "offset": "0x98",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_9",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC9"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_10",
+      "offset": "0x9c",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_10",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC10"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_11",
+      "offset": "0xa0",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_11",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC11"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_12",
+      "offset": "0xa4",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_12",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC12"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_13",
+      "offset": "0xa8",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_13",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC13"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_14",
+      "offset": "0xac",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_14",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC14"
+        }
+      ]
+    },
+    {
+      "name": "KEY_SHARE1_15",
+      "offset": "0xb0",
+      "access": "WO",
+      "description": "KMAC Secret Key, 2nd share.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "key_15",
+          "lsb": 0,
+          "width": 32,
+          "access": "WO",
+          "description": "For KMAC15"
+        }
+      ]
+    },
+    {
+      "name": "KEY_LEN",
+      "offset": "0xb4",
+      "access": "WO",
+      "description": "Secret Key length in bit.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "len",
+          "lsb": 0,
+          "width": 3,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Key length choice",
+          "enum": [
+            {
+              "name": "Key128",
+              "value": "0x0",
+              "description": "Key length is 128 bit."
+            },
+            {
+              "name": "Key192",
+              "value": "0x1",
+              "description": "Key length is 192 bit."
+            },
+            {
+              "name": "Key256",
+              "value": "0x2",
+              "description": "Key length is 256 bit."
+            },
+            {
+              "name": "Key384",
+              "value": "0x3",
+              "description": "Key length is 384 bit."
+            },
+            {
+              "name": "Key512",
+              "value": "0x4",
+              "description": "Key length is 512 bit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_0",
+      "offset": "0xb8",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_0",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "32-bit chunk of Encoded NS Prefix"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_1",
+      "offset": "0xbc",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_1",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC1"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_2",
+      "offset": "0xc0",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_2",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC2"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_3",
+      "offset": "0xc4",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_3",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC3"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_4",
+      "offset": "0xc8",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_4",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC4"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_5",
+      "offset": "0xcc",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_5",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC5"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_6",
+      "offset": "0xd0",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_6",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC6"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_7",
+      "offset": "0xd4",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_7",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC7"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_8",
+      "offset": "0xd8",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_8",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC8"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_9",
+      "offset": "0xdc",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_9",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC9"
+        }
+      ]
+    },
+    {
+      "name": "PREFIX_10",
+      "offset": "0xe0",
+      "access": "RW",
+      "description": "cSHAKE Prefix register.",
+      "width": 32,
+      "reset": "0x0",
+      "regwen": "CFG_REGWEN",
+      "fields": [
+        {
+          "name": "prefix_10",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "For KMAC10"
+        }
+      ]
+    },
+    {
+      "name": "ERR_CODE",
+      "offset": "0xe4",
+      "access": "RO",
+      "description": "KMAC/SHA3 Error Code",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "err_code",
+          "lsb": 0,
+          "width": 32,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "If the `kmac_err` interrupt occurs, this register has information on the error cause. Bits 31:24 contain the error code (please refer to `err_code_e` in `hw/ip/kmac/rtl/kmac_pkg.sv`) for the encoding, and bits 23:0 contain additional debug information. This register does *not* get cleared when the `kmac_err` interrupt state gets cleared."
+        }
+      ]
+    },
+    {
+      "name": "STATE",
+      "offset": "0x400",
+      "access": "RW",
+      "description": "Keccak State (1600 bit) memory.",
+      "kind": "window",
+      "size_bytes": 512
+    },
+    {
+      "name": "MSG_FIFO",
+      "offset": "0x800",
+      "access": "WO",
+      "description": "Message FIFO.",
+      "kind": "window",
+      "size_bytes": 2048
+    }
+  ]
 }
