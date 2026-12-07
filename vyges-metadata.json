@@ -2059,5 +2059,22 @@
       ]
     }
   },
-  "top_module": "kmac"
+  "top_module": "kmac",
+  "clock_domains": [
+    {
+      "name": "clk_i",
+      "clock": "clk_i",
+      "reset": "rst_ni",
+      "reset_polarity": "active_low",
+      "reset_style": "asynchronous",
+      "primary": true
+    },
+    {
+      "name": "clk_edn_i",
+      "clock": "clk_edn_i",
+      "reset": "rst_edn_ni",
+      "reset_polarity": "active_low",
+      "reset_style": "asynchronous"
+    }
+  ]
 }
