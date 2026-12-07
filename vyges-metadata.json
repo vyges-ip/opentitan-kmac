@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-19T06:12:19Z",
-  "updated": "2026-12-06T22:09:23Z",
+  "updated": "2026-12-07T03:16:41Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -79,7 +79,22 @@
       "protocol": "level",
       "port": "intr_kmac_done_o",
       "width": 1,
-      "description": "KMAC/SHA3 absorbing has been completed (event interrupt)"
+      "description": "KMAC/SHA3 absorbing has been completed (event interrupt)",
+      "irq": {
+        "kind": "event",
+        "state": {
+          "register": "INTR_STATE",
+          "lsb": 0
+        },
+        "enable": {
+          "register": "INTR_ENABLE",
+          "lsb": 0
+        },
+        "test": {
+          "register": "INTR_TEST",
+          "lsb": 0
+        }
+      }
     },
     {
       "type": "interrupt",
@@ -87,7 +102,22 @@
       "protocol": "level",
       "port": "intr_fifo_empty_o",
       "width": 1,
-      "description": "The message FIFO is empty. This interrupt is raised only if the message FIFO is actually writable by software, i.e., if all of the following conditions are met: i) The KMAC block is not exercised by a hardware application interface. ii) The SHA3 block is in the Absorb state. iii) Software has not yet written the Process command to finish the absorption process. For the interrupt to be raised, the message FIFO must also have been full previously. Otherwise, the hardware empties the FIFO faster than software can fill it and there is no point in interrupting the software to inform it about the message FIFO being empty. (status interrupt)"
+      "description": "The message FIFO is empty. This interrupt is raised only if the message FIFO is actually writable by software, i.e., if all of the following conditions are met: i) The KMAC block is not exercised by a hardware application interface. ii) The SHA3 block is in the Absorb state. iii) Software has not yet written the Process command to finish the absorption process. For the interrupt to be raised, the message FIFO must also have been full previously. Otherwise, the hardware empties the FIFO faster than software can fill it and there is no point in interrupting the software to inform it about the message FIFO being empty. (status interrupt)",
+      "irq": {
+        "kind": "status",
+        "state": {
+          "register": "INTR_STATE",
+          "lsb": 1
+        },
+        "enable": {
+          "register": "INTR_ENABLE",
+          "lsb": 1
+        },
+        "test": {
+          "register": "INTR_TEST",
+          "lsb": 1
+        }
+      }
     },
     {
       "type": "interrupt",
@@ -95,7 +125,22 @@
       "protocol": "level",
       "port": "intr_kmac_err_o",
       "width": 1,
-      "description": "KMAC/SHA3 error occurred. ERR_CODE register shows the details (event interrupt)"
+      "description": "KMAC/SHA3 error occurred. ERR_CODE register shows the details (event interrupt)",
+      "irq": {
+        "kind": "event",
+        "state": {
+          "register": "INTR_STATE",
+          "lsb": 2
+        },
+        "enable": {
+          "register": "INTR_ENABLE",
+          "lsb": 2
+        },
+        "test": {
+          "register": "INTR_TEST",
+          "lsb": 2
+        }
+      }
     },
     {
       "name": "clk_edn_i",
