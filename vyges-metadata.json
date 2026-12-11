@@ -218,19 +218,6 @@
       ]
     },
     {
-      "name": "keymgr_sensitive_key",
-      "type": "signal",
-      "protocol": "prim_mubi_pkg::mubi4",
-      "description": "uni rcv",
-      "signals": [
-        {
-          "name": "keymgr_sensitive_key_i",
-          "direction": "input",
-          "width": 4
-        }
-      ]
-    },
-    {
       "name": "entropy",
       "type": "signal",
       "protocol": "edn_pkg::edn",
