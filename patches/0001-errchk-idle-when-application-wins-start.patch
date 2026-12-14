@@ -1,0 +1,32 @@
+Return the command checker to Idle when an application wins the arbitration against a Start command.
+
+Firmware writes CMD.start in the cycle an application interface's request arrives, or the one before the application
+is seen as active. kmac_app gives the block to the application, drops the command and reports
+ErrSwIssuedCmdInAppActive. kmac_errchk has already moved to StMsgFeed, where it stays: every later Start is refused
+with ErrSwCmdSequence, and neither CMD.err_processed nor clearing the interrupt recovers it, only a reset. StStateWrite
+already returns to Idle in the same situation; StMsgFeed does not.
+
+In StMsgFeed firmware holds the block, so no application can be active there except after that race.
+
+Applies to lowRISC/opentitan hw/ip/kmac at 94d452a8 and 269ce1b3. The same fault is described in lowRISC/opentitan
+issue 33143 (2026-12-13, open). Drop this patch when the mirror has an upstream fix.
+
+Test: test/run.sh. Of 96 cases, 8 lose the block without this patch and none with it.
+
+Applied after download (heddle), -p1 from the repository root.
+
+--- a/rtl/kmac_errchk.sv
++++ b/rtl/kmac_errchk.sv
+@@ -452,7 +452,11 @@
+       end
+ 
+       StMsgFeed: begin
+-        if (sw_cmd_i inside {CmdProcess, CmdStop}) begin
++        if (app_active_i) begin
++          // An application won the arbitration as the Start command arrived: KMAC_APP dropped the
++          // command and reported an error. Return to Idle, as for StateWrite above.
++          st_d = StIdle;
++        end else if (sw_cmd_i inside {CmdProcess, CmdStop}) begin
+           st_d = StProcessing;
+         end
+       end
